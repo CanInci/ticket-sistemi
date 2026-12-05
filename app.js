@@ -103,6 +103,7 @@ function createApp(pool, opts = {}) {
   const logo = ['troy-logo.svg', 'troy-logo.png', 'troy-logo.webp']
     .find(f => fs.existsSync(path.join(__dirname, 'public', f)));
   app.locals.logoFile = logo || null;
+  app.locals.logoDark = fs.existsSync(path.join(__dirname, 'public', 'troy-logo-dark.png')) ? 'troy-logo-dark.png' : null;
   app.locals.initials = n => String(n || '').split(/\s+/).filter(Boolean).slice(0, 2)
     .map(w => w[0]).join('').toLocaleUpperCase('tr-TR');
   app.locals.code = id => 'TM-' + String(id).padStart(4, '0');

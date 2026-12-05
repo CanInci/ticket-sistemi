@@ -1,2 +1,2 @@
-<%# Troy logosu: public/troy-logo.svg (veya .png) varsa o kullanılır, yoksa yazı logosu %>
-<% if (logoFile) { %><img class="logo-img" src="/<%= logoFile %>" alt="Troy"><% } else { %><span class="logo-word" aria-label="Troy">TROY</span><% } %>
+<%# Troy logosu: public/troy-logo.svg (veya .png) varsa o kullanılır, yoksa yazı logosu. Koyu tema için troy-logo-dark.png (varsa). %>
+<% if (logoFile) { %><img class="logo-img logo-light" src="/<%= logoFile %>" alt="Troy"><% if (logoDark) { %><img class="logo-img logo-dark" src="/<%= logoDark %>" alt="Troy"><% } %><% } else { %><span class="logo-word" aria-label="Troy">TROY</span><% } %>
