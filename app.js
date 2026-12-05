@@ -959,10 +959,22 @@ function createApp(pool, opts = {}) {
     if (solved.length) {
       avg = app.locals.minutes(solved.reduce((sum, x) => sum + (new Date(x.resolved_at) - new Date(x.created_at)), 0) / solved.length / 60000);
     }
+    // Birim yöneticisine özel: onay bekleyenler ve en uzun süredir açık departman talepleri
+    let approvals = [], oldest = [];
+    if (req.user.role === 'manager') {
+      approvals = (await pool.query(`SELECT id, title, requester, created_at FROM tickets
+        WHERE approval_status = 'pending' AND department = $1 ORDER BY id`, [req.user.department || ''])).rows;
+      const p2 = [];
+      const s2 = scope(req.user, p2);
+      oldest = (await pool.query(`SELECT t.id, t.title, t.requester, t.status, t.priority, t.created_at, t.due_date, a.name AS assignee
+        FROM tickets t LEFT JOIN agents a ON a.id = t.assignee_id
+        WHERE t.status <> 'Çözüldü' AND COALESCE(t.approval_status, '') <> 'pending'${s2 ? ' AND ' + s2 : ''}
+        ORDER BY t.created_at LIMIT 8`, p2)).rows;
+    }
     res.render('dashboard', {
       total: rows.length, active: open.length, solvedCount: solved.length, avg,
       byStatus: tally('status', STATUSES), byCategory: tally('category', cats),
-      byPriority: tally('priority', PRIORITIES), byAgent, days
+      byPriority: tally('priority', PRIORITIES), byAgent, days, approvals, oldest
     });
   }));
 

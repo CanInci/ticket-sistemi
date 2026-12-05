@@ -362,7 +362,7 @@ function routes(app, ctx) {
   }));
 
   // ---- Uzman performans raporu ----
-  app.get('/api/reports/agents', requireStaff, wrap(async (req, res) => {
+  app.get('/api/reports/agents', requireIT, wrap(async (req, res) => {
     const m = /^\d{4}-\d{2}$/.test(req.query.month || '') ? req.query.month : new Date().toISOString().slice(0, 7);
     const start = new Date(m + '-01T00:00:00'), end = new Date(start.getFullYear(), start.getMonth() + 1, 1);
     const r = await pool.query(

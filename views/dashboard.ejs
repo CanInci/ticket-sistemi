@@ -3,8 +3,13 @@
 <div class="page-head dash-head">
   <div>
     <span class="role-chip"><%= isManager ? (user.department || '') + ' · Birim Yöneticisi' : 'IT Yönetim Paneli' %></span>
+    <% if (isManager) { %>
+    <h1>Departman paneli</h1>
+    <p class="sub"><b><%= user.department || 'Departmanınızın' %></b> çalışanlarının talepleri, onayınızı bekleyen istekler ve IT'den aldığınız hizmetin kalitesi.</p>
+    <% } else { %>
     <h1>Dashboard</h1>
     <p class="sub">Talep yoğunluğu, dağılım ve performans metrikleri.</p>
+    <% } %>
   </div>
   <div class="head-actions">
     <select id="dateRange" onchange="loadDashboard()">
@@ -84,6 +89,26 @@
   };
 %>
 
+<% if (isManager) { %>
+<div class="mgr-grid">
+  <section class="card">
+    <h2>✋ Onayınızı bekleyenler <span class="count-badge"><%= approvals.length %></span></h2>
+    <% if (!approvals.length) { %><p class="muted">Onay bekleyen satın alma / cihaz talebi yok.</p><% } else { %>
+    <ul class="mgr-list"><% approvals.forEach(a => { %>
+      <li><a href="/tickets/<%= a.id %>"><span class="mono"><%= code(a.id) %></span> · <%= a.title %></a><small class="muted"><%= a.requester %> · <%= fmtDate(a.created_at) %></small></li>
+    <% }) %></ul><% } %>
+  </section>
+  <section class="card">
+    <h2>⏳ En uzun süredir açık talepler</h2>
+    <% if (!oldest.length) { %><p class="muted">Departmanınızda açık talep yok. 🎉</p><% } else { %>
+    <ul class="mgr-list"><% oldest.forEach(t => { const late = t.due_date && new Date(t.due_date) < new Date(); %>
+      <li><a href="/tickets/<%= t.id %>"><span class="mono"><%= code(t.id) %></span> · <%= t.title %></a>
+        <small class="muted"><%= t.requester %> · <span class="tag st-<%= slug(t.status) %>"><%= t.status %></span> · <%= t.assignee || 'Atanmadı' %> · <%= minutes((Date.now() - new Date(t.created_at)) / 60000) %> önce<% if (late) { %> · <b style="color:var(--acil)">SLA aşıldı</b><% } %></small></li>
+    <% }) %></ul><% } %>
+  </section>
+</div>
+<% } %>
+
 <div class="charts">
   <!-- Durum Dağılımı -->
   <section class="card">
@@ -146,7 +171,8 @@
     <% }) %>
   </section>
 
-  <!-- Agent Performansı -->
+  <!-- Agent Performansı (yalnızca IT) -->
+  <% if (!isManager) { %>
   <section class="card wide">
     <h2>Agent Başına Açık Talep</h2>
     <% bars(byAgent, '#5b46a8').forEach(x => { %>
@@ -160,14 +186,16 @@
     <% }) %>
   </section>
 
+  <% } %>
+
   <!-- Departman/Lokasyon -->
-  <section class="card" id="departmentChart">
+  <section class="card" id="departmentChart"<%- isManager ? ' hidden' : '' %>>
     <h2>Departmana Göre</h2>
     <div id="departmentBars"></div>
   </section>
 
   <section class="card" id="locationChart">
-    <h2>Lokasyona Göre</h2>
+    <h2><%= isManager ? 'Mağaza / lokasyona göre' : 'Lokasyona Göre' %></h2>
     <div id="locationBars"></div>
   </section>
 
@@ -179,7 +207,7 @@
 
   <!-- En Aktif Kullanıcılar -->
   <section class="card">
-    <h2>En Çok Talep Açanlar</h2>
+    <h2><%= isManager ? 'En çok talep açan çalışanlar' : 'En Çok Talep Açanlar' %></h2>
     <div id="topUsers"></div>
   </section>
 </div>
@@ -234,6 +262,7 @@
 })();
 </script>
 
+<% if (!isManager) { %>
 <section class="card" id="agentReport" style="margin-top:1.3rem">
   <div class="report-head"><h2 style="margin:0">Uzman performansı · <span id="agLabel"></span></h2></div>
   <div class="table-wrapper"><table class="report-table">
@@ -260,6 +289,7 @@
   load();
 })();
 </script>
+<% } %>
 
 <section class="card" id="satReport" style="margin-top:1.3rem">
   <div class="report-head"><h2 style="margin:0">Memnuniyet analizi · <span id="satLabel"></span></h2></div>
@@ -526,8 +556,8 @@ function updateLocationChart(data) {
 }
 
 function updateSLAChart(data) {
-  if (!data) {
-    document.getElementById('slaChart').innerHTML = '<p class="muted">SLA verisi yok</p>';
+  if (!data || !Number(data.total)) {
+    document.getElementById('slaChart').innerHTML = '<p class="muted">Bu dönemde hedef süresi dolan ya da çözülen talep yok.</p>';
     return;
   }
 

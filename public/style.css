@@ -799,3 +799,13 @@ video.msg-media { max-height: 240px; }
 .kvkk-stats div { background: var(--soft, #f4f6f9); border-radius: 10px; padding: .7rem .9rem; }
 .kvkk-stats b { display: block; font-size: 1.4rem; }
 [data-theme="dark"] .kvkk-stats div { background: rgba(255,255,255,.06); }
+
+/* Birim yöneticisi paneli */
+.mgr-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.1rem; margin: 1.3rem 0; }
+.mgr-list { list-style: none; padding: 0; margin: 0; }
+.mgr-list li { padding: .6rem 0; border-bottom: 1px solid var(--line, #e3e7ee); display: flex; flex-direction: column; gap: .2rem; }
+.mgr-list li:last-child { border-bottom: 0; }
+.mgr-list a { font-weight: 600; text-decoration: none; color: var(--ink); }
+.mgr-list a:hover { color: #046eda; }
+.count-badge { display: inline-block; min-width: 1.4rem; padding: 0 .4rem; border-radius: 999px; background: #e8f1fc; color: #034f9e; font-size: .8rem; text-align: center; }
+[data-theme="dark"] .count-badge { background: rgba(41,151,255,.18); color: #9fd0ff; }
