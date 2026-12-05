@@ -6,3 +6,6 @@ uploads/
 # Teslim için kişisel dosyalar (repoya girmez)
 musteri kanıt/
 sitebağlantı.txt
+# Teslim arşivi
+*.zip
+*.rar
