@@ -18,6 +18,6 @@ Can İnci
 ---
 
 ## Onay kanıtı
-Eren Bey'in onay yanıtının ekran görüntüsünü bu klasöre `brief-onay.png` adıyla ekleyin.
+Brief 23 Kasım 2026'da e-postayla gönderildi; Eren Kılıç (İş Geliştirme & Bilgi Teknolojileri Müdür Yardımcısı, Troy) 4 Aralık 2026'da "Bizim için planlama uygundur" yanıtıyla onayladı. E-posta adresleri kişisel veri olduğu için ekran görüntüsünde gizlenmiştir; orijinal görüntü teslim dosyasındadır.
 
 ![Müşteri onayı](brief-onay.png)

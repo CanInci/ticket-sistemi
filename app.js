@@ -3,6 +3,7 @@ const fs = require('fs');
 const crypto = require('crypto');
 const express = require('express');
 const i18n = require('./lib/i18n');
+const kvkk = require('./routes/kvkk');
 const auth = require('./auth');
 const { acceptFiles, saveFiles } = require('./middleware/upload');
 const sla = require('./lib/sla');
@@ -126,7 +127,7 @@ function createApp(pool, opts = {}) {
     const payload = auth.unsign(auth.parseCookies(req.headers.cookie).sid, secret);
     if (payload && payload.uid && !payload.stage && !payload.state) {
       const r = await pool.query(
-        'SELECT id, username, full_name, role, title, department, location, lang, COALESCE(is_active, TRUE) AS is_active FROM users WHERE id = $1',
+        'SELECT id, username, full_name, role, title, department, location, lang, kvkk_ack_at, COALESCE(is_active, TRUE) AS is_active FROM users WHERE id = $1',
         [payload.uid]);
       req.user = r.rows[0] && r.rows[0].is_active ? r.rows[0] : null;
     }
@@ -273,6 +274,8 @@ function createApp(pool, opts = {}) {
   const extras = require('./routes/extras');
   const inboundCtx = {};
   extras.inboundRoute(app, inboundCtx);
+  // KVKK aydınlatma metni herkese açık
+  kvkk.publicRoutes(app, { pool, wrap });
 
   // ---- Bundan sonrası giriş gerektirir ----
   app.use((req, res, next) => {
@@ -992,6 +995,7 @@ function createApp(pool, opts = {}) {
   extras.routes(app, extraCtx);
   features2.routes(app, { ...extraCtx, clearOncallCache });
   features3.routes(app, extraCtx);
+  kvkk.routes(app, extraCtx);
   Object.assign(inboundCtx, extraCtx);
 
   // ---- Varlık Yönetimi (yalnızca IT) ----

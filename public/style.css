@@ -785,3 +785,17 @@ video.msg-media { max-height: 240px; }
 .lang-toggle:hover{border-color:#046eda;color:#046eda}
 .login-lang{position:absolute;top:1rem;right:1rem}
 .login-card{position:relative}
+
+/* KVKK */
+.kvkk-doc { max-width: 860px; margin: 1.5rem auto 2rem; line-height: 1.65; }
+.kvkk-doc h1 { margin: .4rem 0 .2rem; }
+.kvkk-doc h2 { font-size: 1.05rem; margin: 1.4rem 0 .4rem; }
+.kvkk-doc ul { padding-left: 1.2rem; }
+.kvkk-note { margin-top: 1.6rem; font-size: .82rem; border-top: 1px solid var(--line, #e3e7ee); padding-top: .8rem; }
+.kvkk-bar form { margin: 0; }
+.login-legal { text-align: center; margin: 1rem 0 0; font-size: .8rem; }
+.login-legal a { color: var(--muted, #6b7280); }
+.kvkk-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: .7rem; margin: .8rem 0 1rem; }
+.kvkk-stats div { background: var(--soft, #f4f6f9); border-radius: 10px; padding: .7rem .9rem; }
+.kvkk-stats b { display: block; font-size: 1.4rem; }
+[data-theme="dark"] .kvkk-stats div { background: rgba(255,255,255,.06); }

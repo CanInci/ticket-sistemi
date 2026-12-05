@@ -1,0 +1,67 @@
+<% if (user) { %>
+<%- include('partials/header', { title: 'KVKK Aydınlatma Metni', nav: '' }) %>
+<% } else { %>
+<!doctype html>
+<html lang="<%= lang %>">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KVKK Aydınlatma Metni · Troy · <%= __('Ticket Sistemi') %></title>
+  <meta name="theme-color" content="#046eda">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="icon" href="/icons/icon-192.png">
+</head>
+<body>
+<header class="site-head"><div class="wrap head-row">
+  <a class="logo" href="/login"><%- include('partials/logo') %><span class="logo-sub"><%= __('Ticket Sistemi') %></span></a>
+  <a class="btn small" href="/login" style="margin-left:auto"><%= __('Giriş yap') %></a>
+</div></header>
+<main class="wrap">
+<% } %>
+
+<article class="card kvkk-doc">
+  <span class="role-chip">6698 sayılı KVKK · md. 10</span>
+  <h1>Kişisel Verilerin Korunması Aydınlatma Metni</h1>
+  <p class="sub">Ticket Sistemi (IT ve Operasyon Destek Sistemi) kullanıcıları için</p>
+
+  <h2>1. Veri sorumlusu</h2>
+  <p>Kişisel verileriniz, veri sorumlusu sıfatıyla <b><%= s.controller %></b> tarafından aşağıda açıklanan kapsamda işlenmektedir.</p>
+
+  <h2>2. İşlenen kişisel veriler</h2>
+  <ul>
+    <li><b>Kimlik ve iletişim:</b> ad soyad, kullanıcı adı, unvan, departman, mağaza/lokasyon, kurumsal e-posta, telefon</li>
+    <li><b>Talep içeriği:</b> talep konusu ve açıklaması, mesajlar, eklediğiniz dosyalar, sesli mesaj ve ekran kayıtları, memnuniyet değerlendirmeleri</li>
+    <li><b>Cihaz ve uzaktan destek:</b> zimmetli cihazlar, lisanslar, paylaştığınız AnyDesk kodu, uzaktan bağlantı kayıtları</li>
+    <li><b>İşlem güvenliği:</b> giriş zamanı, işlem geçmişi, IP adresi ve tarayıcı bilgisi, iki adımlı doğrulama ayarı</li>
+  </ul>
+
+  <h2>3. İşleme amaçları</h2>
+  <p>Destek taleplerinin alınması, atanması ve çözülmesi; IT varlıklarının ve zimmetlerin takibi; hizmet kalitesinin (SLA, memnuniyet) ölçülmesi; bildirimlerin gönderilmesi; sistem ve bilgi güvenliğinin sağlanması.</p>
+
+  <h2>4. Hukuki sebepler</h2>
+  <p>Verileriniz KVKK md. 5/2 kapsamında; iş sözleşmesinin kurulması ve ifası için gerekli olması (c), veri sorumlusunun hukuki yükümlülüğü (ç) ve temel hak ve özgürlüklerinize zarar vermemek kaydıyla veri sorumlusunun meşru menfaati (f) hukuki sebeplerine dayanılarak işlenir. Açık rıza gerektiren bir işleme yapılmaz.</p>
+
+  <h2>5. Aktarım</h2>
+  <p>Veriler yalnızca talebinizi çözmekle görevli IT ekibi ve ilgili birim yöneticileri tarafından görülür. Sistem bulut altyapısında (Render uygulama sunucusu, Neon PostgreSQL veritabanı) barındırılır; bu hizmet sağlayıcıların sunucuları yurt dışında bulunabilir. Bildirim için Microsoft Teams/Slack entegrasyonu açıksa talep başlığı ve numarası bu servislere iletilir.</p>
+
+  <h2>6. Saklama süresi</h2>
+  <p>Kapanan taleplerdeki kişisel veriler <b><%= s.retention_months %> ay</b> sonra otomatik olarak anonimleştirilir: talep sahibinin adı, açıklama, mesajlar ve ekler silinir; yalnızca kategori, öncelik, tarih ve puan gibi kişiyi tanımlamayan istatistikler kalır. IP adresi, tarayıcı bilgisi ve bildirimler <b><%= s.log_months %> ay</b>, otomatik yedekler 7 gün saklanır. İşten ayrılan çalışanların hesapları, zimmet iadesinden sonra anonimleştirilir.</p>
+
+  <h2>7. Haklarınız (KVKK md. 11)</h2>
+  <p>Kişisel verilerinizin işlenip işlenmediğini öğrenme, bilgi talep etme, amacına uygun kullanılıp kullanılmadığını öğrenme, aktarıldığı üçüncü kişileri bilme, eksik veya yanlış işlenmişse düzeltilmesini, şartları oluştuğunda silinmesini veya yok edilmesini isteme, otomatik sistemlerle analiz sonucu aleyhinize bir sonuca itiraz etme ve zararın giderilmesini talep etme haklarına sahipsiniz.</p>
+  <ul>
+    <li><b>Verilerinizi görmek:</b> <% if (user) { %><a href="/profile/my-data">Profilim → Kişisel verilerimi indir</a><% } else { %>giriş yaptıktan sonra Profilim → <i>Kişisel verilerimi indir</i><% } %></li>
+    <li><b>Düzeltme:</b> Profilim sayfasından iletişim bilgilerinizi güncelleyebilirsiniz.</li>
+    <li><b>Diğer talepler:</b> <%= s.contact ? '' : 'IT ekibine destek talebi açarak veya ' %><% if (s.contact) { %><a href="mailto:<%= s.contact %>"><%= s.contact %></a> adresine yazarak<% } else { %>insan kaynakları birimine yazılı olarak<% } %> başvurabilirsiniz. Başvurular en geç 30 gün içinde sonuçlandırılır.</li>
+  </ul>
+
+  <p class="muted kvkk-note">Bu metin dönem projesi kapsamında hazırlanmış bir şablondur; şirket içinde kullanılmadan önce hukuk biriminin onayından geçirilmelidir.</p>
+</article>
+
+<% if (user) { %>
+<%- include('partials/footer') %>
+<% } else { %>
+</main>
+</body>
+</html>
+<% } %>

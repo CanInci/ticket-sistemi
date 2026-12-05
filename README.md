@@ -4,7 +4,7 @@ Troy IT / Operasyon ekipleri için talep (ticket) ve iş takip sistemi. BİLP213
 
 | | |
 |---|---|
-| **Canlı site** | https://troy-ticket-sistemi.onrender.com |
+| **Canlı site** | https://talep-masasi.onrender.com |
 | **GitHub** | https://github.com/CanInci/ticket-sistemi |
 | **Müşteri** | Eren Bey (Troy) — brief ve onay: [docs/musteri-briefi.md](docs/musteri-briefi.md) |
 | **Teknoloji** | Node.js + Express, EJS, PostgreSQL (Neon), Render |
@@ -22,6 +22,7 @@ Troy IT / Operasyon ekipleri için talep (ticket) ve iş takip sistemi. BİLP213
 | Responsive | Mobil menü, kart görünümüne dönen tablolar (`public/style.css`), PWA olarak telefona eklenebilir |
 | Canlı yayın | Render (kod) + Neon (veritabanı) |
 | Gizli bilgiler | `.env` repoda yok; şablon: [.env.example](.env.example) |
+| KVKK | Aydınlatma metni (`/kvkk`), ilk girişte bilgilendirme, "Kişisel verilerimi indir", saklama süresi dolan taleplerin otomatik anonimleştirilmesi, ayrılan çalışanın anonimleştirilmesi (`routes/kvkk.js`) |
 | Ek değer | Giriş + roller (çalışan / birim yöneticisi / IT / admin), REST API, IT paneli ve grafikler, SLA, canlı mesajlaşma, bildirimler, dokümanlar, zimmet, olay yönetimi, planlı bakım, TR/EN arayüz |
 
 ### Yapay zekâ kullanımı
@@ -420,7 +421,7 @@ Eski birim hesapları (`it`, `depo`, `muhasebe`, `ik`, `magaza`, `yonetici`, `ad
 
 **Yeni ortam değişkenleri (opsiyonel)**
 
-- `APP_URL`: Teams/Slack bildirimlerindeki "Talebi görüntüle" bağlantısı için (örn. `https://troy-ticket-sistemi.onrender.com`)
+- `APP_URL`: Teams/Slack bildirimlerindeki "Talebi görüntüle" bağlantısı için (örn. `https://talep-masasi.onrender.com`)
 - `LOAD_SAMPLE_DATA=false`: örnek KB makaleleri, hazır yanıtlar ve varlıklar yüklenmesin
 - `SHOW_DEMO_ACCOUNTS=true` veya `RESET_DEMO_PASSWORDS=true`: açılışta örnek hesapların parolası `IT_PASSWORD` / `USER_PASSWORD` ile eşitlenir
 - Tek bir hesabın parolası: `npm run reset-password -- admin YeniParola123`
@@ -469,3 +470,11 @@ Eski birim hesapları (`it`, `depo`, `muhasebe`, `ik`, `magaza`, `yonetici`, `ad
 - **Memnuniyet analizi**: 1-2 puan verilirse "neden" sorulur, yöneticilere ve sorumluya bildirim gider. Panelde aylık ortalama, puan dağılımı, neden analizi ve düşük puanlı talepler.
 - **Planlı bakım**: Yönetim → 🔁 Planlı bakım. Haftalık/aylık/3 aylık/yıllık görevler zamanı gelince kontrol listeli talep olarak açılır.
 - **Olay / bilinen sorun**: IT bir talebi "Olay olarak işaretle" der; benzer talepler (son 24 saat ve yeniler) otomatik bağlanır, üst bantta duyuru çıkar, formda uyarı gösterilir. Olay çözülünce bağlı tüm talepler kapanır ve herkese bildirim gider. Liste: **Olaylar** menüsü.
+
+### KVKK
+
+- **Aydınlatma metni:** `/kvkk` (giriş gerektirmez; giriş ekranında ve alt bilgide link). Veri sorumlusu, saklama süreleri ve başvuru e-postası Yönetim → 🔒 KVKK'dan değiştirilir ve metne yansır. Metin bir şablondur; kullanılmadan önce hukuk biriminin onayından geçirilmelidir.
+- **Bilgilendirme bandı:** Her kullanıcıya ilk girişte gösterilir, "Okudum, anladım" ile kaydedilir. Yönetimde kaç kişinin onayladığı görünür.
+- **Kişisel verilerimi indir:** Profilim sayfasından; profil, talepler, mesajlar, ekler (liste), değerlendirmeler, zimmet, lisans ve bildirimler tek JSON dosyasında (KVKK md. 11). Parola ve 2FA anahtarı dahil edilmez.
+- **Saklama süresi:** Kapanan talepler varsayılan 24 ay sonra anonimleştirilir (ad, açıklama, mesajlar, ekler, AnyDesk kodu silinir; kategori, öncelik, tarih ve puan istatistik için kalır). IP/tarayıcı kayıtları ve bildirimler varsayılan 12 ay. Her gün otomatik çalışır, Yönetim'den "Şimdi uygula" da denebilir.
+- **Ayrılan çalışan:** Hesap pasif yapıldıktan ve zimmetleri iade alındıktan sonra Yönetim → KVKK'dan anonimleştirilir; talepleri "Eski çalışan #no" adıyla kalır, hesapla giriş yapılamaz. Geri alınamaz.

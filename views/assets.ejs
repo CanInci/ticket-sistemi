@@ -282,6 +282,8 @@
 </style>
 
 <script>
+  const TYPE_LABELS = { Printer: 'Yazıcı', POS: 'POS Terminali', Network: 'Ağ Cihazı', Monitor: 'Monitör', Phone: 'Telefon', Other: 'Diğer' };
+  const typeLabel = t => TYPE_LABELS[t] || t || '-';
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let allAssets = [];
 let filteredAssets = [];
@@ -318,7 +320,7 @@ function renderAssets() {
       <tr>
         <td><span class="asset-tag">${esc(asset.asset_tag)}</span></td>
         <td><strong>${esc(asset.name)}</strong></td>
-        <td>${esc(asset.type)}</td>
+        <td>${esc(typeLabel(asset.type))}</td>
         <td>${esc(asset.brand || '')} ${esc(asset.model || '')}</td>
         <td>${esc(asset.serial_number || '-')}</td>
         <td><span class="status-badge ${statusClass}">${getStatusText(asset.status)}</span></td>
@@ -495,7 +497,7 @@ async function viewAsset(id) {
     document.getElementById('assetDetailContent').innerHTML = `
       <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; padding: 1rem;">
         <div><strong>Etiket:</strong> ${esc(asset.asset_tag)}</div>
-        <div><strong>Tip:</strong> ${esc(asset.type)}</div>
+        <div><strong>Tip:</strong> ${esc(typeLabel(asset.type))}</div>
         <div><strong>Marka/Model:</strong> ${esc(asset.brand || '')} ${esc(asset.model || '')}</div>
         <div><strong>Seri No:</strong> ${esc(asset.serial_number || '-')}</div>
         <div><strong>AnyDesk:</strong> ${asset.remote_id ? '<span class="mono">' + esc(asset.remote_id) + '</span>' : '-'}</div>

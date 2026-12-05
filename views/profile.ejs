@@ -5,7 +5,7 @@
     <i class="av"><%= initials(u.full_name) %></i>
     <div>
       <h1><%= u.full_name %></h1>
-      <p class="sub"><%= u.title || ROLES[u.role] %> · <%= ROLES[u.role] %></p>
+      <p class="sub"><%= u.title && u.title !== ROLES[u.role] ? u.title + ' · ' : '' %><%= __(ROLES[u.role]) %></p>
     </div>
   </div>
 </div>
@@ -102,11 +102,11 @@
         <dt><%= __('Kullanıcı adı') %></dt><dd class="mono"><%= u.username %></dd>
         <dt><%= __('Departman') %></dt><dd><%= u.department || '—' %></dd>
         <dt><%= __('Lokasyon') %></dt><dd><%= u.location || '—' %></dd>
-        <dt><%= __('Rol') %></dt><dd><%= ROLES[u.role] %></dd>
+        <dt><%= __('Rol') %></dt><dd><%= __(ROLES[u.role]) %></dd>
         <dt><%= __('Talepler') %></dt><dd><%= stats.total %> toplam · <%= stats.open %> açık</dd>
         <dt><%= __('Son giriş') %></dt><dd><%= u.last_login ? fmtDate(u.last_login) : '—' %></dd>
       </dl>
-      <p class="muted" style="margin-top:1rem;font-size:.85rem"><%= __('Ad, unvan ve departman değişikliği için sistem yöneticisine başvurun.') %></p>
+      <% if (isAdmin) { %><p class="muted" style="margin-top:1rem;font-size:.85rem">Ad, unvan ve departmanı <a href="/admin#users">Yönetim → Kullanıcılar</a> sekmesinden değiştirebilirsiniz.</p><% } else { %><p class="muted" style="margin-top:1rem;font-size:.85rem"><%= __('Ad, unvan ve departman değişikliği için sistem yöneticisine başvurun.') %></p><% } %>
     </section>
     <section class="card">
       <h2><%= __('Zimmetimdeki cihazlar') %></h2>
@@ -120,6 +120,11 @@
       <ul class="asset-list"><% licenses.forEach(l => { %><li><b><%= l.name %></b><small><%= l.vendor || '' %><%= l.expires_at ? ' · ' + new Date(l.expires_at).toLocaleDateString('tr-TR') + "'e kadar" : '' %></small></li><% }) %></ul>
     </section>
     <% } %>
+    <section class="card">
+      <h2>🔒 <%= __('Kişisel verilerim') %></h2>
+      <p class="muted" style="font-size:.88rem"><%= __('Hakkınızda tutulan tüm kayıtlar (profil, talepler, mesajlar, zimmet, bildirimler) tek dosyada.') %></p>
+      <p style="display:flex;gap:.5rem;flex-wrap:wrap"><a class="btn small" href="/profile/my-data"><%= __('⬇ Kişisel verilerimi indir') %></a><a class="btn ghost small" href="/kvkk"><%= __('KVKK Aydınlatma Metni') %></a></p>
+    </section>
   </div>
 </div>
 

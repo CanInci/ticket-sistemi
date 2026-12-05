@@ -33,6 +33,12 @@
   <button type="button" class="ann-close" aria-label="<%= __('Duyuruyu gizle') %>">×</button></div>
 </div>
 <% }) %>
+<% if (user && !user.kvkk_ack_at) { %>
+<div class="ann-bar ann-info kvkk-bar" role="status">
+  <div class="wrap"><span>🔒 <%= __('Kişisel verileriniz KVKK kapsamında yalnızca destek süreçleri için işlenir.') %> <a href="/kvkk"><%= __('Aydınlatma metni') %></a></span>
+  <form method="post" action="/kvkk/ack"><button class="btn small" type="submit"><%= __('Okudum, anladım') %></button></form></div>
+</div>
+<% } %>
 
 <header class="site-head">
   <div class="wrap head-row">

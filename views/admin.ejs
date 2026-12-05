@@ -19,6 +19,7 @@
   <button class="tab-btn" data-tab="oncall">🌙 Nöbet</button>
   <button class="tab-btn" data-tab="recurring">🔁 Planlı bakım</button>
   <button class="tab-btn" data-tab="backup">💾 Yedek</button>
+  <button class="tab-btn" data-tab="kvkk">🔒 KVKK</button>
   <button class="tab-btn" data-tab="users">👥 Kullanıcılar ve roller</button>
   <button class="tab-btn" data-tab="audit">📋 İşlem geçmişi</button>
 </div>
@@ -106,6 +107,23 @@
   <p class="muted">Her gece 03.00'te otomatik yedek alınır, son 7 yedek saklanır. Yedek; talepleri, mesajları, zimmetleri, dokümanları ve ayarları içerir (parolalar hariç).
     Ek dosyalarla birlikte almak için <a href="/admin/backup?files=1">dosyalı yedeği indirin</a>. Neon ayrıca veritabanının kendi zaman noktası geri yüklemesini sunar.</p>
   <div id="backupList"></div>
+</section>
+
+<section class="card admin-tab" id="kvkkTab">
+  <div class="card-header"><h2>KVKK · kişisel veri yönetimi</h2>
+    <span class="row-actions"><a class="btn ghost" href="/kvkk" target="_blank">Aydınlatma metni ↗</a></span></div>
+  <div class="kvkk-stats" id="kvkkStats"></div>
+  <form id="kvkkForm" class="form-grid">
+    <label class="field"><span>Kapanan talepler kaç ay sonra anonimleştirilsin?</span><input type="number" name="retention_months" min="1" max="120" required></label>
+    <label class="field"><span>IP / tarayıcı kayıtları ve bildirimler kaç ay saklansın?</span><input type="number" name="log_months" min="1" max="120" required></label>
+    <label class="field"><span>Veri sorumlusu (aydınlatma metninde görünür)</span><input name="controller" maxlength="120"></label>
+    <label class="field"><span>KVKK başvuru e-postası (isteğe bağlı)</span><input type="email" name="contact" maxlength="120" placeholder="kvkk@ornek.com"></label>
+    <label class="checkbox"><input type="checkbox" name="auto" checked> Saklama süresini her gün otomatik uygula</label>
+    <div class="row-actions"><button class="btn primary" type="submit">Kaydet</button><button class="btn" type="button" id="kvkkRun">Şimdi uygula</button></div>
+  </form>
+  <h3 style="margin-top:1.4rem">Ayrılan çalışanlar</h3>
+  <p class="muted">Pasif hesaplar burada listelenir. Anonimleştirince ad, kullanıcı adı, e-posta, telefon ve AnyDesk kodu silinir; talepleri "Eski çalışan #no" adıyla istatistikte kalır. Geri alınamaz. Üzerinde zimmet olan kişi anonimleştirilemez.</p>
+  <div id="kvkkFormer"></div>
 </section>
 
 <section class="card admin-tab" id="usersTab">
@@ -565,6 +583,42 @@
     try { const r = await api('/api/backups', 'POST'); alert('✅ Yedek alındı (' + kb(r.size) + ')'); loaders.backup(); } catch (err) { alert(err.message); }
   });
 
+  // ---- KVKK ----
+  loaders.kvkk = async () => {
+    const d = await api('/api/kvkk');
+    const f = document.getElementById('kvkkForm'), s = d.settings, p = d.preview;
+    f.retention_months.value = s.retention_months; f.log_months.value = s.log_months;
+    f.controller.value = s.controller || ''; f.contact.value = s.contact || ''; f.auto.checked = s.auto !== 'off';
+    document.getElementById('kvkkStats').innerHTML = `
+      <div><b>${d.acks.ack}/${d.acks.total}</b><small class="muted">aydınlatma metnini onaylayan</small></div>
+      <div><b>${p.tickets}</b><small class="muted">süresi dolmuş, anonimleştirilecek talep</small></div>
+      <div><b>${p.logs}</b><small class="muted">silinecek IP kaydı</small></div>
+      <div><b>${d.anonymized.tickets} / ${d.anonymized.users}</b><small class="muted">anonim talep / kişi</small></div>
+      <div><b>${s.last_run ? new Date(s.last_run).toLocaleString('tr-TR') : '—'}</b><small class="muted">son uygulama</small></div>`;
+    document.getElementById('kvkkFormer').innerHTML = d.former.map(u => `<div class="admin-row"><span><b>${esc(u.full_name)}</b>
+      <small class="muted">${esc(u.username)} · ${esc(u.department || '—')}${u.assets ? ` · ⚠️ ${u.assets} zimmetli cihaz` : ''}</small></span>
+      <span class="row-actions"><button class="btn danger small" data-anon="${u.id}" data-name="${esc(u.full_name)}">Anonimleştir</button></span></div>`).join('')
+      || '<p class="muted">Pasif hesap yok.</p>';
+  };
+  document.getElementById('kvkkForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = e.target;
+    try {
+      await api('/api/kvkk/settings', 'POST', { retention_months: f.retention_months.value, log_months: f.log_months.value,
+        controller: f.controller.value, contact: f.contact.value, auto: f.auto.checked });
+      alert('✅ KVKK ayarları kaydedildi.'); loaders.kvkk();
+    } catch (err) { alert(err.message); }
+  });
+  document.getElementById('kvkkRun').addEventListener('click', async () => {
+    if (!confirm('Süresi dolan taleplerdeki kişisel veriler silinecek. Devam edilsin mi?')) return;
+    try { const r = await api('/api/kvkk/run', 'POST'); alert(`✅ ${r.tickets} talep anonimleştirildi, ${r.logs} IP kaydı ve ${r.notifications} bildirim silindi.`); loaders.kvkk(); } catch (err) { alert(err.message); }
+  });
+  document.getElementById('kvkkFormer').addEventListener('click', async e => {
+    const b = e.target.closest('[data-anon]'); if (!b) return;
+    if (!confirm(b.dataset.name + ' kişisinin kişisel verileri kalıcı olarak anonimleştirilecek. Bu işlem geri alınamaz. Devam?')) return;
+    try { const r = await api(`/api/kvkk/users/${b.dataset.anon}/anonymize`, 'POST'); alert('✅ Anonimleştirildi: ' + r.alias); loaders.kvkk(); } catch (err) { alert(err.message); }
+  });
+
   // ---- Kullanıcılar ----
   let lookupsLoaded = false;
   loaders.users = async () => {
@@ -604,7 +658,8 @@
   };
   document.getElementById('auditRefresh').addEventListener('click', () => loaders.audit());
 
-  loaders.categories();
+  const hashBtn = location.hash && document.querySelector('.admin-tabs .tab-btn[data-tab="' + location.hash.slice(1).replace(/[^a-z]/g, '') + '"]');
+  if (hashBtn) hashBtn.click(); else loaders.categories();
 })();
 </script>
 
