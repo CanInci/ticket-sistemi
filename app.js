@@ -4,7 +4,7 @@ const crypto = require('crypto');
 const express = require('express');
 const i18n = require('./lib/i18n');
 const kvkk = require('./routes/kvkk');
-const auth = require('./auth');
+const auth = require('./lib/auth');
 const { acceptFiles, saveFiles } = require('./middleware/upload');
 const sla = require('./lib/sla');
 const slaMonitor = require('./lib/sla-monitor');
@@ -13,8 +13,8 @@ const webhooks = require('./lib/webhooks');
 const kb = require('./lib/knowledge-base');
 const markdown = require('./lib/markdown');
 const push = require('./lib/push');
-const features2 = require('./routes/features2');
-const features3 = require('./routes/features3');
+const operations = require('./routes/operations');
+const remoteIncidents = require('./routes/remote-incidents');
 
 const STATUSES = ['Açık', 'İşlemde', 'Bilgi Bekleniyor', 'Çözüldü'];
 const PRIORITIES = ['Düşük', 'Orta', 'Yüksek', 'Acil'];
@@ -271,9 +271,9 @@ function createApp(pool, opts = {}) {
   app.get('/health', (req, res) => res.json({ ok: true }));
 
   // ---- E-postadan talep (gizli anahtarla; giriş gerektirmez) ----
-  const extras = require('./routes/extras');
+  const service = require('./routes/service');
   const inboundCtx = {};
-  extras.inboundRoute(app, inboundCtx);
+  service.inboundRoute(app, inboundCtx);
   // KVKK aydınlatma metni herkese açık
   kvkk.publicRoutes(app, { pool, wrap });
 
@@ -298,7 +298,7 @@ function createApp(pool, opts = {}) {
       annCache = { at: Date.now(), rows: r.rows };
     }
     res.locals.announcements = annCache.rows;
-    if (Date.now() - oncallCache.at > 60000) oncallCache = { at: Date.now(), user: await features2.currentOncall(pool).catch(() => null) };
+    if (Date.now() - oncallCache.at > 60000) oncallCache = { at: Date.now(), user: await operations.currentOncall(pool).catch(() => null) };
     res.locals.oncall = oncallCache.user;
     next();
   }));
@@ -560,7 +560,7 @@ function createApp(pool, opts = {}) {
     const cats = await categoryTree();
     const { data, errors } = validate(req.body, req.user, cats);
     if (req.uploadError) errors.attachments = req.uploadError;
-    const remoteId = features3.cleanRemoteId(req.body.remote_id);
+    const remoteId = remoteIncidents.cleanRemoteId(req.body.remote_id);
     if (remoteId === undefined) errors.remote_id = 'AnyDesk kodu 9-10 haneli sayı olmalı (örn. 123 456 789).';
     if (Object.keys(errors).length) {
       if (wantsJson(req)) return res.status(400).json({ errors });
@@ -593,11 +593,11 @@ function createApp(pool, opts = {}) {
     await sla.setSLATargets(pool, t.id);
     log(req, t.id, 'Talep oluşturuldu', null, `${data.priority} · ${data.category}`);
     // Şablon görevleri, onay akışı, otomatik atama, mesai dışı nöbet bildirimi
-    const flow = await features2.afterCreate({ pool, note, log, notify, fire }, req, t,
+    const flow = await operations.afterCreate({ pool, note, log, notify, fire }, req, t,
       { templateId: /^\d+$/.test(req.body.template_id || '') ? Number(req.body.template_id) : null });
     if (files.length) log(req, t.id, 'Dosya eklendi', null, files.map(f => f.original_name).join(', '));
     // Etkin bir olayla (bilinen sorun) eşleşiyorsa ana talebe bağla
-    if (!flow.pending) await features3.matchIncident({ pool, note, notify }, req, { ...t, location: t.location || data.location });
+    if (!flow.pending) await remoteIncidents.matchIncident({ pool, note, notify }, req, { ...t, location: t.location || data.location });
     if (!flow.pending) {
       await notify(await itUserIds(), t.id, `${data.priority === 'Acil' ? '🚨 ' : ''}Yeni talep: ${app.locals.code(t.id)} · ${data.title}`, req.user.id);
       fire(t, 'ticket_created');
@@ -667,8 +667,8 @@ function createApp(pool, opts = {}) {
     const memberOf = t.incident_id && (!incident || incident.id !== t.incident_id) ? (await pool.query('SELECT id, title, status FROM incidents WHERE id = $1', [t.incident_id])).rows[0] : null;
     res.render('detail', {
       t, comments: rows.map(c => shapeMsg(c, req.user, files[c.id])), attachments, survey, parent, children, isRequester, tasks, canApprove, approver,
-      remote, sessions, mySession, incident, incidentLinked, memberOf, lowReasons: features3.LOW_REASONS,
-      autoCloseDays: extras.AUTO_CLOSE_DAYS, err: req.query.err || null,
+      remote, sessions, mySession, incident, incidentLinked, memberOf, lowReasons: remoteIncidents.LOW_REASONS,
+      autoCloseDays: service.AUTO_CLOSE_DAYS, err: req.query.err || null,
       agents: agent ? await agentsList() : [], ownerAssets, linkedAssets, slaStatus, similar, related,
       allAssets: agent ? (await pool.query(`SELECT id, asset_tag, name FROM assets ORDER BY asset_tag`)).rows : [],
       msg: MESSAGES[req.query.ok] || null
@@ -992,9 +992,9 @@ function createApp(pool, opts = {}) {
   // ---- Ek özellikler (profil, anket, bağlama, duyuru, zimmet geçmişi, rapor) ----
   const extraCtx = { pool, wrap, requireIT, requireStaff, requireAdmin, isAgent, getTicket, note, log, notify, fire, agentAudience,
     itUserIds, clean, scope, MESSAGES, clearAnnouncementCache, saveFiles };
-  extras.routes(app, extraCtx);
-  features2.routes(app, { ...extraCtx, clearOncallCache });
-  features3.routes(app, extraCtx);
+  service.routes(app, extraCtx);
+  operations.routes(app, { ...extraCtx, clearOncallCache });
+  remoteIncidents.routes(app, extraCtx);
   kvkk.routes(app, extraCtx);
   Object.assign(inboundCtx, extraCtx);
 

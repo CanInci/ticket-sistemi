@@ -1,3 +1,8 @@
 node_modules/
 .env
 *.log
+uploads/
+.claude/
+# Teslim için kişisel dosyalar (repoya girmez)
+musteri kanıt/
+sitebağlantı.txt

@@ -9,7 +9,7 @@ const timeTracking = require('../lib/time-tracking');
 const audit = require('../lib/audit');
 const webhooks = require('../lib/webhooks');
 const { acceptFiles, saveFiles } = require('../middleware/upload');
-const { hashPassword } = require('../auth');
+const { hashPassword } = require('../lib/auth');
 
 // Troy mağaza / lokasyon listesi
 const LOCATIONS = [
@@ -194,7 +194,7 @@ function createAPIRoutes(pool, ctx) {
     location: str(b.location || b.location_id, 100) || null, department: str(b.department, 50) || null,
     assigned_to: id(b.assigned_to), purchase_date: b.purchase_date || null, warranty_expiry: b.warranty_expiry || null,
     notes: str(b.notes, 1000) || null,
-    remote_id: require('./features3').cleanRemoteId(b.remote_id) || null
+    remote_id: require('./remote-incidents').cleanRemoteId(b.remote_id) || null
   });
   router.get('/assets', requireIT, h(async (req, res) => res.json(await assets.getAllAssets(pool, req.query))));
   router.get('/assets/search', requireIT, h(async (req, res) => res.json(await assets.searchAssets(pool, str(req.query.q, 80)))));

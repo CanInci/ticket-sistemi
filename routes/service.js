@@ -1,11 +1,11 @@
-// Ek özellikler:
+// Hizmet akışları:
 //  1) Profil + parola değiştirme          2) Memnuniyet anketi / talebi onayla-yeniden aç
 //  3) Çözülen talebin otomatik kapanması  4) Günlük özet (bildirim + Teams/Slack)
 //  5) Talep bağlama / birleştirme         6) Duyuru bandı (planlı bakım vb.)
 //  7) Zimmet devir geçmişi + tutanak      8) Mağaza / lokasyon raporu + aylık Excel
 //  9) E-postadan talep açma (gelen e-posta webhook'u)
 const multer = require('multer');
-const { hashPassword, verifyPassword } = require('../auth');
+const { hashPassword, verifyPassword } = require('../lib/auth');
 const sla = require('../lib/sla');
 const webhooks = require('../lib/webhooks');
 
@@ -165,7 +165,7 @@ function routes(app, ctx) {
       if (dup.rows.length) errors.email = 'Bu e-posta başka bir hesapta kayıtlı.';
     }
     if (Object.keys(errors).length) return res.redirect('/profile?err=' + encodeURIComponent(errors.email));
-    const rid = require('./features3').cleanRemoteId(req.body.remote_id);
+    const rid = require('./remote-incidents').cleanRemoteId(req.body.remote_id);
     if (rid === undefined) return res.redirect('/profile?err=' + encodeURIComponent('AnyDesk kodu geçersiz (9-10 haneli sayı olmalı).'));
     await pool.query('UPDATE users SET email = $1, phone = $2, location = COALESCE(NULLIF($3, \'\'), location), remote_id = $5 WHERE id = $4',
       [email || null, clean(req.body.phone, 30) || null, clean(req.body.location, 100), req.user.id, rid]);
@@ -215,7 +215,7 @@ function routes(app, ctx) {
     const rating = Math.round(Number(req.body.rating));
     if (!(rating >= 1 && rating <= 5)) return res.redirect('/tickets/' + t.id + '?err=rating');
     const feedback = clean(req.body.feedback, 1000) || null;
-    const reason = rating <= 2 && require('./features3').LOW_REASONS.includes(req.body.reason) ? req.body.reason : null;
+    const reason = rating <= 2 && require('./remote-incidents').LOW_REASONS.includes(req.body.reason) ? req.body.reason : null;
     await pool.query(`INSERT INTO satisfaction_surveys (ticket_id, rating, feedback, reason) VALUES ($1,$2,$3,$4)
       ON CONFLICT (ticket_id) DO UPDATE SET rating = EXCLUDED.rating, feedback = EXCLUDED.feedback, reason = EXCLUDED.reason, created_at = NOW()`, [t.id, rating, feedback, reason]);
     // Düşük puan → birim yöneticisi, sistem yöneticisi ve sorumlu uzmana ayrıca uyarı

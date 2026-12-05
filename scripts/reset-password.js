@@ -1,7 +1,7 @@
 // Kullanım: npm run reset-password -- <kullanici_adi> <yeni_parola>
 try { require('dotenv').config(); } catch (e) { /* opsiyonel */ }
-const { createPool } = require('../db');
-const { hashPassword } = require('../auth');
+const { createPool } = require('../lib/db');
+const { hashPassword } = require('../lib/auth');
 (async () => {
   const [username, password] = process.argv.slice(2);
   if (!username || !password || password.length < 6) {

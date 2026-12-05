@@ -4,7 +4,7 @@
 //  - Saklama süresi: süresi dolan kapalı taleplerde kişisel veriler anonimleştirilir, IP kayıtları silinir
 //  - Ayrılan çalışanın kişisel verilerinin anonimleştirilmesi (silme / unutulma talebi)
 const crypto = require('crypto');
-const { hashPassword } = require('../auth');
+const { hashPassword } = require('../lib/auth');
 const audit = require('../lib/audit');
 
 const DEFAULTS = { retention_months: 24, log_months: 12, auto: 'on', contact: '', controller: 'Troy (Arti Bilgisayar)' };

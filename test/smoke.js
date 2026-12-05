@@ -5,7 +5,7 @@ const P = require('path').join(__dirname, '..') + '/';
 if (!process.env.TEST_DATABASE_URL) { console.log('TEST_DATABASE_URL tanımlı değil, test atlandı.'); process.exit(0); }
 process.env.DATABASE_URL = process.env.TEST_DATABASE_URL;
 process.env.IT_PASSWORD = 'itpw'; process.env.USER_PASSWORD = 'upw';
-const {createPool}=require(P+'db'); const {createApp}=require(P+'app'); const {bootstrap}=require(P+'lib/bootstrap');
+const {createPool}=require(P+'lib/db'); const {createApp}=require(P+'app'); const {bootstrap}=require(P+'lib/bootstrap');
 const assert=require('assert');
 (async()=>{
  const pool=createPool();

@@ -1,4 +1,4 @@
-// 3. paket: AnyDesk kodu · uzaktan oturum kaydı · memnuniyet analizi · planlı bakım · olay (bilinen sorun) yönetimi
+// Uzaktan destek ve olaylar: AnyDesk kodu · uzaktan oturum kaydı · memnuniyet analizi · planlı bakım · olay (bilinen sorun) yönetimi
 const sla = require('../lib/sla');
 
 const code = id => 'TM-' + String(id).padStart(4, '0');

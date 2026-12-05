@@ -5,7 +5,7 @@ try {
   // dotenv not available, using system environment variables
 }
 
-const { createPool } = require('./db');
+const { createPool } = require('./lib/db');
 const { bootstrap } = require('./lib/bootstrap');
 const slaMonitor = require('./lib/sla-monitor');
 const { createApp } = require('./app');

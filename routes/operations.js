@@ -1,4 +1,4 @@
-// 2. paket özellikler:
+// Operasyon özellikleri:
 //  QR etiket + QR ile talep · PWA / anlık bildirim · talep şablonları + kontrol listesi · otomatik atama
 //  Kanban panosu · nöbet · uzman performans raporu · garanti/lisans takibi · onay akışı · yedekleme
 const zlib = require('zlib');
