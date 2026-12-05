@@ -12,14 +12,28 @@ function cleanRemoteId(v) {
 }
 const LOW_REASONS = ['Geç çözüldü', 'Sorun tam çözülmedi', 'İletişim yetersizdi', 'Sorun tekrar etti', 'Diğer'];
 const FREQ = { weekly: 'Haftalık', monthly: 'Aylık', quarterly: '3 ayda bir', yearly: 'Yıllık' };
-const nextDate = (d, f) => {
-  const x = new Date(d);
-  if (f === 'weekly') x.setDate(x.getDate() + 7);
-  else if (f === 'quarterly') x.setMonth(x.getMonth() + 3);
-  else if (f === 'yearly') x.setFullYear(x.getFullYear() + 1);
-  else x.setMonth(x.getMonth() + 1);
-  return x.toISOString().slice(0, 10);
-};
+// Tarih hesapları gün bazında (saat dilimi kaymasın diye Date yerine yıl/ay/gün ile)
+const ymd = d => (d instanceof Date ? [d.getFullYear(), d.getMonth() + 1, d.getDate()] : String(d).slice(0, 10).split('-').map(Number));
+const fmtYmd = (y, m, d) => `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+const daysInMonth = (y, m) => new Date(Date.UTC(y, m, 0)).getUTCDate();
+// Sonraki çalışma tarihi. Aylık/3 aylık/yıllıkta "ayın günü" (anchor) korunur;
+// ay o günü içermiyorsa (ör. 31 → Şubat) ayın son günü kullanılır ve sonraki ay yine 31'e döner.
+function nextDate(d, f, anchor) {
+  let [y, m, day] = ymd(d);
+  if (f === 'weekly') {
+    const t = new Date(Date.UTC(y, m - 1, day + 7));
+    return fmtYmd(t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate());
+  }
+  m += f === 'quarterly' ? 3 : f === 'yearly' ? 12 : 1;
+  while (m > 12) { m -= 12; y++; }
+  return fmtYmd(y, m, Math.min(anchor || day, daysInMonth(y, m)));
+}
+// Sunucu uzun süre kapalı kaldıysa geçmiş tarihler için birikmiş talep açılmaz: bugünden sonraki ilk tarihe atlanır
+function nextAfterToday(d, f, anchor, today = new Date().toISOString().slice(0, 10)) {
+  let n = nextDate(d, f, anchor);
+  for (let i = 0; n <= today && i < 600; i++) n = nextDate(n, f, anchor);
+  return n;
+}
 const words = text => [...new Set(String(text || '').toLocaleLowerCase('tr-TR').split(/[^a-zçğıöşü0-9]+/i).filter(w => w.length >= 4))];
 
 // ------------------------------------------------------------------
@@ -69,7 +83,7 @@ async function runRecurring(ctx, { onlyId = null } = {}) {
       : (await pool.query(`SELECT id FROM users WHERE role IN ('it','admin') AND COALESCE(is_active, TRUE)`)).rows.map(x => x.id);
     await notify(to, t.id, `🔁 Planlı bakım zamanı: ${r.title}`, null);
     await pool.query('UPDATE recurring_tasks SET last_ticket_id = $1, last_run_at = NOW(), next_run = $2 WHERE id = $3',
-      [t.id, onlyId ? r.next_run : nextDate(r.next_run, r.frequency), r.id]);
+      [t.id, onlyId ? r.next_run : nextAfterToday(r.next_run, r.frequency, r.day_of_month), r.id]);
     if (log) log({ user: { id: null }, ip: null, headers: {}, socket: {}, connection: {} }, t.id, 'Planlı bakım', null, r.title);
     created.push(t.id);
   }
@@ -166,9 +180,9 @@ function routes(app, ctx) {
     const id = n(b.id);
     const r = id
       ? await pool.query(`UPDATE recurring_tasks SET title=$1, description=$2, category_id=$3, subcategory_id=$4, priority=$5, agent_id=$6, location=$7,
-          asset_id=$8, frequency=$9, next_run=$10, tasks=$11, is_active=$12 WHERE id=$13 RETURNING *`, [...d, id])
-      : await pool.query(`INSERT INTO recurring_tasks (title, description, category_id, subcategory_id, priority, agent_id, location, asset_id, frequency, next_run, tasks, is_active)
-          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING *`, d);
+          asset_id=$8, frequency=$9, next_run=$10, tasks=$11, is_active=$12, day_of_month = EXTRACT(DAY FROM $10::date) WHERE id=$13 RETURNING *`, [...d, id])
+      : await pool.query(`INSERT INTO recurring_tasks (title, description, category_id, subcategory_id, priority, agent_id, location, asset_id, frequency, next_run, tasks, is_active, day_of_month)
+          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12, EXTRACT(DAY FROM $10::date)) RETURNING *`, d);
     res.json(r.rows[0]);
   }));
   app.delete('/api/recurring/:id', requireAdmin, wrap(async (req, res) => {
@@ -237,4 +251,4 @@ function routes(app, ctx) {
 
 async function runJobs() { if (jobCtx) await runRecurring(jobCtx); }
 
-module.exports = { routes, matchIncident, runRecurring, runJobs, cleanRemoteId, LOW_REASONS, FREQ };
+module.exports = { nextDate, nextAfterToday, routes, matchIncident, runRecurring, runJobs, cleanRemoteId, LOW_REASONS, FREQ };

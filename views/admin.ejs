@@ -243,7 +243,7 @@
     <label class="field"><span>Başlık <strong>*</strong></span><input name="title" required maxlength="120" placeholder="Aylık yazıcı bakımı · Kanyon"></label>
     <div class="row three">
       <label class="field"><span>Sıklık</span><select name="frequency"><option value="weekly">Haftalık</option><option value="monthly">Aylık</option><option value="quarterly">3 ayda bir</option><option value="yearly">Yıllık</option></select></label>
-      <label class="field"><span>Sonraki tarih</span><input type="date" name="next_run" required></label>
+      <label class="field"><span>Sonraki tarih</span><input type="date" name="next_run" required><small class="muted">Aylık görevlerde bu tarihin günü "her ayın X'i" olur; ay kısaysa ayın son günü kullanılır.</small></label>
       <label class="field"><span>Öncelik</span><select name="priority"><% PRIORITIES.forEach(p => { %><option><%= p %></option><% }) %></select></label>
     </div>
     <div class="row three">
@@ -548,7 +548,7 @@
       recLookups = true;
     }
     recRows = await api('/api/recurring');
-    document.getElementById('recList').innerHTML = recRows.map(r => `<div class="admin-row"><span><b>${esc(r.title)}</b> <span class="chip">${FQ[r.frequency] || r.frequency}</span>${r.is_active ? '' : ' <span class="chip">pasif</span>'}
+    document.getElementById('recList').innerHTML = recRows.map(r => `<div class="admin-row"><span><b>${esc(r.title)}</b> <span class="chip">${r.frequency === 'monthly' && r.day_of_month ? 'Her ayın ' + r.day_of_month + "'" + (r.day_of_month >= 29 ? 'i (ay kısaysa son günü)' : 'i') : (FQ[r.frequency] || r.frequency)}</span>${r.is_active ? '' : ' <span class="chip">pasif</span>'}
       <small class="muted">Sonraki: ${new Date(r.next_run).toLocaleDateString('tr-TR')} · ${esc(r.agent_name || 'otomatik atama')}${r.location ? ' · ' + esc(r.location) : ''} · ${(r.tasks || []).length} madde
       ${r.last_ticket_id ? ' · son talep <a href="/tickets/' + r.last_ticket_id + '">TM-' + String(r.last_ticket_id).padStart(4, '0') + '</a>' : ''}</small></span>
       <span class="row-actions"><button class="btn ghost small" data-run-r="${r.id}">Şimdi oluştur</button><button class="btn ghost small" data-edit-r="${r.id}">Düzenle</button><button class="btn ghost small" data-del-r="${r.id}">Sil</button></span></div>`).join('') || '<p class="muted">Görev yok.</p>';
