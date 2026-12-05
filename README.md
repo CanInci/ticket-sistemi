@@ -1,6 +1,32 @@
 # Ticket Sistemi - Kurumsal IT Destek ve İş Takip Sistemi
 
-Gelişmiş özelliklerle donatılmış, enterprise seviye IT destek ve operasyon yönetim sistemi.
+Troy IT / Operasyon ekipleri için talep (ticket) ve iş takip sistemi. BİLP2135 Web ve İnternet Programcılığı II dönem projesi — Can İnci.
+
+| | |
+|---|---|
+| **Canlı site** | https://troy-ticket-sistemi.onrender.com |
+| **GitHub** | https://github.com/CanInci/ticket-sistemi |
+| **Müşteri** | Eren Bey (Troy) — brief ve onay: [docs/musteri-briefi.md](docs/musteri-briefi.md) |
+| **Teknoloji** | Node.js + Express, EJS, PostgreSQL (Neon), Render |
+
+> Render ücretsiz planında site bir süre kullanılmazsa uyur; ilk açılış 30-60 sn sürebilir.
+
+### Yönerge şartları nerede karşılanıyor?
+
+| Şart | Projede |
+|---|---|
+| Dinamik backend | Express sunucusu (`app.js`, `routes/`), EJS şablonları (`views/`) |
+| Veritabanı | PostgreSQL (Neon) — şema: [database/schema.sql](database/schema.sql), açılışta otomatik kurulum: `lib/bootstrap.js` |
+| CRUD | Talepler: oluştur (`POST /tickets`), listele (`GET /`), güncelle (`POST /tickets/:id`, durum/sorumlu), sil (`POST /tickets/:id/delete`). Ayrıca dokümanlar, zimmet, kullanıcılar |
+| Form + doğrulama | Talep formu: sunucuda `validate()` (zorunlu alanlar, uzunluk, kategori/alt kategori, AnyDesk kodu, dosya türü/boyutu) + tarayıcıda anlık uyarı |
+| Responsive | Mobil menü, kart görünümüne dönen tablolar (`public/style.css`), PWA olarak telefona eklenebilir |
+| Canlı yayın | Render (kod) + Neon (veritabanı) |
+| Gizli bilgiler | `.env` repoda yok; şablon: [.env.example](.env.example) |
+| Ek değer | Giriş + roller (çalışan / birim yöneticisi / IT / admin), REST API, IT paneli ve grafikler, SLA, canlı mesajlaşma, bildirimler, dokümanlar, zimmet, olay yönetimi, planlı bakım, TR/EN arayüz |
+
+### Yapay zekâ kullanımı
+
+Geliştirmede Claude (Anthropic) kullanıldı: özelliklerin kodlanması, hata ayıklama, test senaryoları ve dokümantasyon. Brief'teki ihtiyaçlar, kapsam, tasarım tercihleri (Troy teması, Türkçe arayüz, kişisel hesaplar, zimmet) ve hangi özelliklerin ekleneceği kararları tarafımdan verildi; üretilen kod çalıştırılıp test edildikten sonra projeye alındı.
 
 ## 🎯 Özellikler
 
@@ -16,9 +42,9 @@ Gelişmiş özelliklerle donatılmış, enterprise seviye IT destek ve operasyon
 - ✅ **Kategori Bazlı Yönlendirme**: Otomatik uzman ataması
 
 ### 3. Dosya Yönetimi
-- ✅ **Çoklu Dosya Yükleme**: Her talebe 5'e kadar dosya (10 MB/dosya)
+- ✅ **Çoklu Dosya Yükleme**: Her talebe 5'e kadar dosya (15 MB/dosya), sesli mesaj ve ekran kaydı
 - ✅ **Desteklenen Formatlar**: Resim, PDF, Office, CSV, ZIP
-- ✅ **Güvenli Depolama**: Talep bazlı klasörleme
+- ✅ **Kalıcı Depolama**: Dosyalar veritabanında saklanır (Render diski geçici olduğu için)
 - ✅ **Önizleme**: Dosya türüne göre ikon ve boyut gösterimi
 
 ### 4. İç Notlar ve Hazır Yanıtlar
@@ -205,8 +231,7 @@ ticket-sistemi/
 │   ├── login.ejs           # Giriş ekranı
 │   └── partials/           # Ortak bileşenler
 ├── database/               # SQL şemaları
-│   ├── schema.sql          # Temel şema
-│   └── schema-extended.sql # Genişletilmiş şema
+│   └── schema.sql          # Tam veritabanı şeması (40 tablo)
 ├── scripts/
 │   └── init-extended.js    # Veritabanı başlatma
 └── uploads/                # Yüklenen dosyalar
@@ -402,7 +427,7 @@ Eski birim hesapları (`it`, `depo`, `muhasebe`, `ik`, `magaza`, `yonetici`, `ad
 
 **Notlar**
 
-- Ek dosyalar Neon veritabanında saklanır (Render'ın diski her deploy'da silindiği için). Dosya başına en fazla 10 MB, talep başına 5 dosya.
+- Ek dosyalar Neon veritabanında saklanır (Render'ın diski her deploy'da silindiği için). Dosya başına en fazla 15 MB, talep başına 5 dosya.
 - SLA kontrolü dakikada bir çalışır. Render ücretsiz planda uygulama uyuduğunda, uyandığı ilk istekte kontrol yapılır.
 - Test: `TEST_DATABASE_URL=postgresql://... npm test` (boş bir test veritabanı kullanın).
 
